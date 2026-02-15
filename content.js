@@ -776,8 +776,14 @@
    */
   function createBadge(statusText, cssClass) {
     const badge = document.createElement('div');
-    badge.className = `${CONFIG.BADGE_CLASS} ${cssClass}`;
-    badge.textContent = statusText;
+    badge.className = CONFIG.BADGE_CLASS;
+    
+    // Create status text span with color
+    const statusSpan = document.createElement('span');
+    statusSpan.className = `${CONFIG.BADGE_CLASS}-status ${cssClass}`;
+    statusSpan.textContent = statusText;
+    badge.appendChild(statusSpan);
+    
     return badge;
   }
 
@@ -883,8 +889,119 @@
               (mapStatusToClass(data.trackingStatus) || statusInfo.cssClass) : 
               statusInfo.cssClass;
 
-            // Create badge with the correct status
-            const badge = createBadge(displayStatus, displayCssClass);
+            // Create main badge container (column layout)
+            const badge = document.createElement('div');
+            badge.className = CONFIG.BADGE_CLASS;
+            
+            // Create first row: delivery date + status badge
+            const firstRow = document.createElement('div');
+            firstRow.className = `${CONFIG.BADGE_CLASS}-row`;
+            
+            // Add delivery date to first row first (if available)
+            if (data && data.deliveryDate) {
+              const dateWrapper = document.createElement('div');
+              dateWrapper.className = `${CONFIG.BADGE_CLASS}-delivery-date-wrapper`;
+              
+              const dateLabel = document.createElement('span');
+              dateLabel.className = `${CONFIG.BADGE_CLASS}-label`;
+              dateLabel.textContent = 'Est. delivery: ';
+              
+              const dateValue = document.createElement('span');
+              dateValue.className = `${CONFIG.BADGE_CLASS}-value`;
+              dateValue.textContent = data.deliveryDate;
+              
+              dateWrapper.appendChild(dateLabel);
+              dateWrapper.appendChild(dateValue);
+              firstRow.appendChild(dateWrapper);
+              debug('Added delivery date to badge:', data.deliveryDate);
+            }
+            
+            // Create status badge and add it to the right of delivery date
+            const statusBadge = createBadge(displayStatus, displayCssClass);
+            
+            // Make status badge clickable - redirect to tracking page
+            const statusSpan = statusBadge.querySelector(`.${CONFIG.BADGE_CLASS}-status`);
+            if (statusSpan && trackingUrl) {
+              statusSpan.style.cursor = 'pointer';
+              statusSpan.title = `Click to view tracking details`;
+              statusSpan.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(trackingUrl, '_blank');
+                debug('Opening tracking page:', trackingUrl);
+              });
+            }
+            
+            firstRow.appendChild(statusBadge);
+            
+            badge.appendChild(firstRow);
+            
+            // Create second row: tracking number (if available)
+            if (data && data.trackingNumber) {
+              const secondRow = document.createElement('div');
+              secondRow.className = `${CONFIG.BADGE_CLASS}-row`;
+              
+              const trackingWrapper = document.createElement('div');
+              trackingWrapper.className = `${CONFIG.BADGE_CLASS}-tracking-wrapper`;
+              
+                  const trackingLabel = document.createElement('span');
+                  trackingLabel.className = `${CONFIG.BADGE_CLASS}-label`;
+                  trackingLabel.textContent = 'T/N: ';
+              
+              const trackingValue = document.createElement('span');
+              trackingValue.className = `${CONFIG.BADGE_CLASS}-value`;
+              trackingValue.textContent = data.trackingNumber;
+              
+              // Add copy button
+              const copyButton = document.createElement('button');
+              copyButton.className = `${CONFIG.BADGE_CLASS}-copy-btn`;
+              copyButton.innerHTML = '📋';
+              copyButton.title = 'Copy tracking number';
+              copyButton.setAttribute('aria-label', 'Copy tracking number');
+              copyButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                navigator.clipboard.writeText(data.trackingNumber).then(() => {
+                  copyButton.innerHTML = '✓';
+                  copyButton.title = 'Copied!';
+                  setTimeout(() => {
+                    copyButton.innerHTML = '📋';
+                    copyButton.title = 'Copy tracking number';
+                  }, 2000);
+                  debug('Copied tracking number to clipboard:', data.trackingNumber);
+                }).catch((err) => {
+                  debug('Failed to copy tracking number:', err);
+                  // Fallback for older browsers
+                  const textArea = document.createElement('textarea');
+                  textArea.value = data.trackingNumber;
+                  textArea.style.position = 'fixed';
+                  textArea.style.opacity = '0';
+                  document.body.appendChild(textArea);
+                  textArea.select();
+                  try {
+                    document.execCommand('copy');
+                    copyButton.innerHTML = '✓';
+                    copyButton.title = 'Copied!';
+                    setTimeout(() => {
+                      copyButton.innerHTML = '📋';
+                      copyButton.title = 'Copy tracking number';
+                    }, 2000);
+                    debug('Copied tracking number using fallback method');
+                  } catch (fallbackErr) {
+                    debug('Fallback copy also failed:', fallbackErr);
+                  }
+                  document.body.removeChild(textArea);
+                });
+              });
+              
+              trackingWrapper.appendChild(trackingLabel);
+              trackingWrapper.appendChild(trackingValue);
+              trackingWrapper.appendChild(copyButton);
+              secondRow.appendChild(trackingWrapper);
+              badge.appendChild(secondRow);
+              debug('Added tracking number to badge:', data.trackingNumber);
+            }
+            
             const insertionPointForBadge = findInsertionPoint(card);
 
             if (insertionPointForBadge) {
@@ -892,35 +1009,6 @@
               insertionPointForBadge.appendChild(badge);
               card.setAttribute(CONFIG.PROCESSED_ATTR, 'true');
               debug('Added badge with status:', displayStatus);
-
-              if (data && data.trackingNumber) {
-                // Add tracking number to badge
-                const trackingSpan = document.createElement('span');
-                trackingSpan.className = `${CONFIG.BADGE_CLASS}-tracking`;
-                trackingSpan.textContent = ` | ${data.trackingNumber}`;
-                trackingSpan.style.fontSize = '10px';
-                trackingSpan.style.opacity = '0.8';
-                trackingSpan.style.marginLeft = '6px';
-                trackingSpan.style.fontFamily = 'monospace';
-                trackingSpan.title = `Tracking number: ${data.trackingNumber}`;
-                badge.appendChild(trackingSpan);
-                debug('Added tracking number to badge:', data.trackingNumber);
-              } else {
-                debug('No tracking number found in tracking page');
-              }
-
-              // Add delivery date if available
-              if (data && data.deliveryDate) {
-                const dateSpan = document.createElement('span');
-                dateSpan.className = `${CONFIG.BADGE_CLASS}-delivery-date`;
-                dateSpan.textContent = ` | ${data.deliveryDate}`;
-                dateSpan.style.fontSize = '10px';
-                dateSpan.style.opacity = '0.8';
-                dateSpan.style.marginLeft = '6px';
-                dateSpan.title = `Estimated delivery: ${data.deliveryDate}`;
-                badge.appendChild(dateSpan);
-                debug('Added delivery date to badge:', data.deliveryDate);
-              }
             } else {
               debug('Could not find insertion point for card');
             }
@@ -929,22 +1017,37 @@
         } else {
           debug('Could not construct tracking page URL');
         }
-      } else {
-        debug('Could not find order ID');
       }
 
       // Fallback: if tracking fetch fails or no order ID, use order page status
       const badge = createBadge(statusInfo.text, statusInfo.cssClass);
+      
+      // Make status badge clickable if we have a tracking URL
+      const fallbackTrackingUrl = orderId ? getTrackingPageUrl(orderId) : null;
+      if (fallbackTrackingUrl) {
+        const statusSpan = badge.querySelector(`.${CONFIG.BADGE_CLASS}-status`);
+        if (statusSpan) {
+          statusSpan.style.cursor = 'pointer';
+          statusSpan.title = `Click to view tracking details`;
+          statusSpan.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.open(fallbackTrackingUrl, '_blank');
+            debug('Opening tracking page:', fallbackTrackingUrl);
+          });
+        }
+      }
+      
       const insertionPoint = findInsertionPoint(card);
 
-      if (insertionPoint) {
-        ensureFlexContainer(insertionPoint);
-        insertionPoint.appendChild(badge);
-        card.setAttribute(CONFIG.PROCESSED_ATTR, 'true');
-        debug('Added badge with fallback status:', statusInfo.text);
-      } else {
-        debug('Could not find insertion point for card');
-      }
+    if (insertionPoint) {
+      ensureFlexContainer(insertionPoint);
+      insertionPoint.appendChild(badge);
+      card.setAttribute(CONFIG.PROCESSED_ATTR, 'true');
+      debug('Added badge with fallback status:', statusInfo.text);
+    } else {
+      debug('Could not find insertion point for card');
+    }
     } catch (error) {
       debug('Error processing order card:', error);
       // Mark as processed to avoid infinite retries

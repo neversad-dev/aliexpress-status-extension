@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AliExpress At-a-Glance Status",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Adds visible shipment status labels directly into AliExpress order cards",
   "permissions": [
     "activeTab",

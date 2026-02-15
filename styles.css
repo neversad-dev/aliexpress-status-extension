@@ -8,37 +8,138 @@
 .ae-status-badge {
   /* Base badge styling */
   font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 0;
   margin-left: auto;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
   font-weight: 500;
-  white-space: nowrap;
   line-height: 1.2;
-  text-transform: capitalize;
   
   /* Ensure badge doesn't break layout */
   box-sizing: border-box;
   vertical-align: middle;
   
-  /* Prevent text selection for cleaner UX */
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
+  /* Allow text selection to match page style */
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  
+  /* Neutral background - only status text will have background */
+  background-color: transparent;
+  color: inherit;
 }
 
-/* Tracking number styling */
-.ae-status-badge-tracking {
-  font-size: 10px;
+/* Status text styling - only this will have background and color */
+.ae-status-badge-status {
+  text-transform: capitalize;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  transition: opacity 0.2s ease;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  cursor: text;
+}
+
+.ae-status-badge-status:hover {
+  opacity: 0.85;
+}
+
+/* Row container for status and delivery date (first row) */
+.ae-status-badge-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Delivery date and tracking wrappers - match order date/ID style */
+.ae-status-badge-delivery-date-wrapper,
+.ae-status-badge-tracking-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #222;
+  font-size: 13px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   font-weight: 400;
-  font-family: 'Courier New', monospace;
-  padding-left: 6px;
-  border-left: 1px solid currentColor;
-  opacity: 0.75;
-  text-transform: none;
+  line-height: 1.5;
+  cursor: text;
+}
+
+/* Label styling - match AliExpress order info labels */
+.ae-status-badge-label {
+  color: #222;
+  font-weight: 400;
+  font-size: 13px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  cursor: text;
+}
+
+/* Value styling - match AliExpress order info values */
+.ae-status-badge-value {
+  color: #222;
+  font-weight: 400;
+  font-size: 13px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  cursor: text;
+}
+
+/* Tracking number specific styling */
+.ae-status-badge-tracking-wrapper .ae-status-badge-value {
+  font-family: 'Courier New', 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  /* Allow text selection for tracking number */
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  cursor: text;
+}
+
+/* Copy button styling */
+.ae-status-badge-copy-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 12px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  margin-left: 2px;
+}
+
+.ae-status-badge-copy-btn:hover {
+  opacity: 1;
+}
+
+.ae-status-badge-copy-btn:active {
+  transform: scale(0.95);
+}
+
+.ae-status-badge-copy-btn:focus {
+  outline: 1px solid #2196f3;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* Details link styling */
@@ -53,34 +154,34 @@
   opacity: 1;
 }
 
-/* Status color variants */
+/* Status color variants - status text with background */
 
 /* Awaiting shipment / To pay / Pending - Gray */
-.ae-status-badge.status-awaiting {
+.ae-status-badge-status.status-awaiting {
   background-color: #e0e0e0;
   color: #666;
 }
 
 /* In transit / Shipped / Shipping - Blue */
-.ae-status-badge.status-transit {
+.ae-status-badge-status.status-transit {
   background-color: #2196f3;
   color: #fff;
 }
 
 /* Arrived in country / Arrived - Orange */
-.ae-status-badge.status-arrived {
+.ae-status-badge-status.status-arrived {
   background-color: #ff9800;
   color: #fff;
 }
 
 /* Delivered / Completed / Processed - Green */
-.ae-status-badge.status-delivered {
+.ae-status-badge-status.status-delivered {
   background-color: #4caf50;
   color: #fff;
 }
 
 /* Default/unknown status - Neutral gray */
-.ae-status-badge:not(.status-awaiting):not(.status-transit):not(.status-arrived):not(.status-delivered) {
+.ae-status-badge-status:not(.status-awaiting):not(.status-transit):not(.status-arrived):not(.status-delivered) {
   background-color: #f5f5f5;
   color: #757575;
 }
