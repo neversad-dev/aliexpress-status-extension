@@ -1,0 +1,62 @@
+/**
+ * AliExpress Status Badge Styles
+ * 
+ * Styles for shipment status badges injected into order cards.
+ * All styles are prefixed with .ae-status-badge to avoid conflicts.
+ */
+
+.ae-status-badge {
+  /* Base badge styling */
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-left: auto;
+  display: inline-block;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 1.2;
+  text-transform: capitalize;
+  
+  /* Ensure badge doesn't break layout */
+  box-sizing: border-box;
+  vertical-align: middle;
+  
+  /* Prevent text selection for cleaner UX */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Status color variants */
+
+/* Awaiting shipment / To pay / Pending - Gray */
+.ae-status-badge.status-awaiting {
+  background-color: #e0e0e0;
+  color: #666;
+}
+
+/* In transit / Shipped / Shipping - Blue */
+.ae-status-badge.status-transit {
+  background-color: #2196f3;
+  color: #fff;
+}
+
+/* Arrived in country / Arrived - Orange */
+.ae-status-badge.status-arrived {
+  background-color: #ff9800;
+  color: #fff;
+}
+
+/* Delivered / Completed / Processed - Green */
+.ae-status-badge.status-delivered {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+/* Default/unknown status - Neutral gray */
+.ae-status-badge:not(.status-awaiting):not(.status-transit):not(.status-arrived):not(.status-delivered) {
+  background-color: #f5f5f5;
+  color: #757575;
+}
+
