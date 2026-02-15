@@ -18,6 +18,8 @@ A minimal Chrome extension that adds visible shipment status labels directly int
 
 ## 📸 Screenshot
 
+![Extension in action](screenshots/screenshot-main.png)
+
 The extension adds a compact status badge to each order card showing:
 - **Status badge** (colored, clickable) - e.g., "In Transit"
 - **Estimated delivery** - e.g., "Est. delivery: Feb 15 - 20"
