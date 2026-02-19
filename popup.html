@@ -30,7 +30,92 @@
         <span>Export to Excel</span>
       </button>
       
+      <button id="translationsBtn" class="translations-btn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="M9 12l2 2 4-4"></path>
+        </svg>
+        <span>Translation Dictionary</span>
+      </button>
+      
       <div id="status" class="status-message"></div>
+    </div>
+    
+    <!-- Translation Editor Modal -->
+    <div id="translationModal" class="modal">
+      <div class="modal-content-large">
+        <div class="modal-header">
+          <h2>Translation Dictionary Editor</h2>
+          <button id="closeModal" class="close-btn">&times;</button>
+        </div>
+        
+        <div class="modal-body-large">
+          <div class="editor-section">
+            <div class="editor-header">
+              <h3>Edit Translations</h3>
+              <div class="editor-info">
+                <span class="info-text">Format: <code>English - Ukrainian</code> (one per line)</span>
+                <span class="count-badge"><span id="lineCount">0</span> translations</span>
+              </div>
+            </div>
+            
+            <textarea 
+              id="translationEditor" 
+              class="translation-textarea"
+              placeholder="Package - Посилка
+Your package - Ваша посилка
+arrived - прибула
+at - до
+airport - аеропорт
+awaiting - очікує
+transit - транзит
+
+Add more translations here...
+Each line should be: English - Ukrainian"
+              spellcheck="false"
+            ></textarea>
+            
+            <div class="editor-actions">
+              <button id="saveTranslationsBtn" class="save-btn">
+                <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save All Translations
+              </button>
+              
+              <button id="clearAllBtn" class="clear-btn">
+                <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Clear All
+              </button>
+              
+              <button id="copyAllBtn" class="copy-all-btn">
+                <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy All
+              </button>
+            </div>
+          </div>
+          
+          <div class="help-section">
+            <h4>💡 How to use:</h4>
+            <ul>
+              <li>Each line = one translation pair</li>
+              <li>Format: <strong>English text - Ukrainian text</strong></li>
+              <li>Use dash (<strong>-</strong>) to separate languages</li>
+              <li>Empty lines are ignored</li>
+              <li>Click "Save All" to apply changes</li>
+              <li>Translations are saved automatically in browser</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
     
     <div class="footer">
