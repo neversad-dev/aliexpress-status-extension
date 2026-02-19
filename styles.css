@@ -156,6 +156,37 @@
 
 /* Status color variants - status text with background */
 
+/* Problem / Error / Returned / Failed - Red (HIGHEST PRIORITY) */
+.ae-status-badge-status.status-problem {
+  background-color: #f44336;
+  color: #fff;
+  font-weight: 600;
+  border: 2px solid #d32f2f;
+  animation: pulse-red 2s ease-in-out infinite;
+}
+
+/* Pulse animation for problem status to draw attention */
+@keyframes pulse-red {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(244, 67, 54, 0);
+  }
+}
+
+/* To ship - Purple */
+.ae-status-badge-status.status-toship {
+  background-color: #9c27b0;
+  color: #fff;
+}
+
+/* Customs complete - Blue */
+.ae-status-badge-status.status-customs {
+  background-color: #2196f3;
+  color: #fff;
+}
+
 /* Awaiting shipment / To pay / Pending - Gray */
 .ae-status-badge-status.status-awaiting {
   background-color: #e0e0e0;
@@ -181,7 +212,7 @@
 }
 
 /* Default/unknown status - Neutral gray */
-.ae-status-badge-status:not(.status-awaiting):not(.status-transit):not(.status-arrived):not(.status-delivered) {
+.ae-status-badge-status:not(.status-problem):not(.status-toship):not(.status-customs):not(.status-awaiting):not(.status-transit):not(.status-arrived):not(.status-delivered) {
   background-color: #f5f5f5;
   color: #757575;
 }
@@ -208,4 +239,3 @@
   display: inline-block;
   animation: spin 1s linear infinite;
 }
-

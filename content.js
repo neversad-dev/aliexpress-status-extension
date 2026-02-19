@@ -44,14 +44,61 @@
 
   // Status text patterns mapped to CSS classes
   const STATUS_PATTERNS = [
+    // Problem/Error (HIGHEST PRIORITY - check first)
+    { 
+      patterns: [
+        'your package delivery was unsuccessful',
+        'abnormal status',
+        'abnormal delivery',
+        'package contains items that may be for commercial use',
+        'shipment canceled',
+        'shipment cancelled',
+        'order has been cancelled',
+        'seller canceled the order',
+        'declaration data error',
+        'delayed in customs due to lack of documentation',
+        'import clearance failure',
+        'info problem',
+        'china return',
+        'returned',
+        'returned parcel is signed by seller',
+        'returned item (returned to sender)',
+        'returned item',
+        'returned to lodger',
+        'returned to sender',
+        'unreachable return',
+        'undeliverable item, has been returned to shipper',
+        'undeliverable item',
+        'successful sign from demeticwarehouse',
+        'parcel has been destroyed',
+        'parcel has been destroyed in return warehouse',
+        'parcel will be destroyed due to customs clearance failure',
+        'parcel will be destroyed',
+        'depart from local delivery office failure',
+        'package not accepted by local delivery company',
+        'abnormal electronic shipment info received by import customs',
+        'contraband goods',
+        'restricted goods',
+        'awaiting payment',
+        'failed to clear at import customs',
+        'parcel will be return due to customs clearance failure',
+        'delivery attempt',
+        'delivery failed'
+      ], 
+      class: 'status-problem' 
+    },
     // Delivered/Completed
     { patterns: ['delivered', 'completed', 'processed'], class: 'status-delivered' },
+    // Customs complete - Blue
+    { patterns: ['customs complete', 'cleared customs', 'customs cleared'], class: 'status-customs' },
+    // To ship - Purple
+    { patterns: ['to ship'], class: 'status-toship' },
     // In Transit
     { patterns: ['in transit', 'shipped', 'shipping', 'on the way'], class: 'status-transit' },
     // Arrived
     { patterns: ['arrived in country', 'arrived', 'arrival'], class: 'status-arrived' },
     // Awaiting
-    { patterns: ['awaiting shipment', 'awaiting', 'to ship', 'to pay', 'pending'], class: 'status-awaiting' }
+    { patterns: ['awaiting shipment', 'awaiting', 'to pay', 'pending'], class: 'status-awaiting' }
   ];
 
   // ============================================================================
@@ -1264,6 +1311,79 @@
     }, 3000); // Check every 3 seconds
   }
 
+  // ============================================================================
+  // Message Listener for Popup Communication
+  // ============================================================================
+
+  /**
+   * Listen for messages from popup
+   */
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'getOrderCount') {
+      // Count order items on page
+      const orderWrap = document.querySelector(CONFIG.SELECTORS.orderWrap);
+      if (orderWrap) {
+        const allOrderItems = orderWrap.querySelectorAll(CONFIG.SELECTORS.orderItem);
+        const topLevelItems = Array.from(allOrderItems).filter(isTopLevelOrderItem);
+        sendResponse({ count: topLevelItems.length });
+      } else {
+        sendResponse({ count: 0 });
+      }
+      return true;
+    }
+
+    if (request.action === 'exportOrders') {
+      // Collect order data from all cards
+      const orderWrap = document.querySelector(CONFIG.SELECTORS.orderWrap);
+      if (!orderWrap) {
+        sendResponse({ success: false, error: 'Order container not found' });
+        return true;
+      }
+
+      const allOrderItems = orderWrap.querySelectorAll(CONFIG.SELECTORS.orderItem);
+      const topLevelItems = Array.from(allOrderItems).filter(isTopLevelOrderItem);
+      
+      const ordersData = [];
+
+      topLevelItems.forEach(card => {
+        // Get order ID
+        const orderId = getOrderId(card);
+        
+        // Get tracking number from badge - find the tracking wrapper specifically
+        const trackingWrapper = card.querySelector(`.${CONFIG.BADGE_CLASS}-tracking-wrapper`);
+        let tracking = 'N/A';
+        if (trackingWrapper) {
+          // Get the value span inside tracking wrapper
+          const trackingValueSpan = trackingWrapper.querySelector(`.${CONFIG.BADGE_CLASS}-value`);
+          if (trackingValueSpan) {
+            tracking = trackingValueSpan.textContent.trim();
+          }
+        }
+        
+        // Get status from badge - look for status span
+        const statusSpan = card.querySelector(`.${CONFIG.BADGE_CLASS}-status`);
+        let status = 'N/A';
+        if (statusSpan) {
+          status = statusSpan.textContent.trim();
+        }
+
+        ordersData.push({
+          orderId: orderId || 'N/A',
+          tracking: tracking,
+          status: status
+        });
+      });
+
+      if (ordersData.length > 0) {
+        sendResponse({ success: true, data: ordersData });
+      } else {
+        sendResponse({ success: false, error: 'No orders found' });
+      }
+      
+      return true;
+    }
+  });
+
   /**
    * Initialize the extension
    */
@@ -1316,4 +1436,3 @@
   // Start initialization
   init();
 })();
-

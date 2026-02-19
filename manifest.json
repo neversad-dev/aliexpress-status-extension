@@ -1,22 +1,29 @@
 {
   "manifest_version": 3,
   "name": "AliExpress At-a-Glance Status",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Adds visible shipment status labels directly into AliExpress order cards",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "host_permissions": [
-    "https://www.aliexpress.com/*"
+    "https://www.aliexpress.com/*",
+    "https://*.aliexpress.com/*"
   ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Export AliExpress Orders"
+  },
   "content_scripts": [
     {
-      "matches": ["https://www.aliexpress.com/*"],
+      "matches": [
+        "https://www.aliexpress.com/*",
+        "https://*.aliexpress.com/*"
+      ],
       "js": ["content.js"],
       "css": ["styles.css"],
       "run_at": "document_idle"
     }
   ]
 }
-
